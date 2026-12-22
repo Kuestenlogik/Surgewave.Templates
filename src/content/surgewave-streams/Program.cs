@@ -1,10 +1,12 @@
 using Kuestenlogik.Surgewave.Streams;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 
 // Load configuration
 var config = new ConfigurationBuilder()
-    .SetBasePath(Directory.GetCurrentDirectory())
+    .SetBasePath(AppContext.BaseDirectory)
     .AddJsonFile("appsettings.json", optional: false)
+    .AddEnvironmentVariables()
     .Build();
 
 var bootstrapServers = config["Surgewave:BootstrapServers"] ?? "localhost:9092";
@@ -31,14 +33,16 @@ Console.CancelKeyPress += (_, e) =>
 var builder = new StreamsBuilder();
 
 // Example: Read from input, transform, write to output
-var stream = builder.Stream<string, string>(inputTopic);
+// Keys and values are plain text; without a serde named here they are read as JSON
+var text = Serdes.String();
+var stream = builder.Stream(inputTopic, Consumed<string, string>.With(text, text));
 
 // Transform: Convert to uppercase
 var transformed = stream
     .MapValues(value => value.ToUpperInvariant())
     .Peek((key, value) => Console.WriteLine($"Processing: {key} -> {value}"));
 
-// Write to output topic
+// Write to output topic: the key as it was read, the mapped value as JSON
 transformed.To(outputTopic);
 
 // Build and start the streams application
@@ -48,26 +52,21 @@ Console.WriteLine("Topology:");
 Console.WriteLine(topology.Describe());
 Console.WriteLine();
 
-var streams = new KafkaStreams(topology, new StreamsConfig
-{
-    ApplicationId = applicationId,
-    BootstrapServers = bootstrapServers
-});
+using var loggerFactory = LoggerFactory.Create(logging => logging.AddConsole());
 
-try
+await using (var streams = new StreamsApplication(
+    new StreamsConfig
+    {
+        ApplicationId = applicationId,
+        BootstrapServers = bootstrapServers
+    },
+    topology,
+    loggerFactory))
 {
-    await streams.StartAsync(cts.Token);
+    streams.Start();
 
     // Wait for cancellation
-    await Task.Delay(Timeout.Infinite, cts.Token);
-}
-catch (OperationCanceledException)
-{
-    // Expected on shutdown
-}
-finally
-{
-    await streams.CloseAsync();
+    await Task.Delay(Timeout.Infinite, cts.Token).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
 }
 
 Console.WriteLine("Streams application stopped.");

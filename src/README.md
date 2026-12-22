@@ -9,7 +9,7 @@
 dotnet new install Kuestenlogik.Surgewave.Templates
 
 # From local package
-dotnet new install ./Kuestenlogik.Surgewave.Templates.0.1.0.nupkg
+dotnet new install ./artifacts/packages/Kuestenlogik.Surgewave.Templates.0.1.1-dev.nupkg
 ```
 
 ## Available Templates
@@ -106,7 +106,7 @@ dotnet new surgewave-connect -n MySinkConnector --connectorType sink
 
 ## Configuration
 
-All templates use `appsettings.json` for configuration:
+The applications use `appsettings.json` for configuration:
 
 ```json
 {
@@ -117,6 +117,13 @@ All templates use `appsettings.json` for configuration:
   }
 }
 ```
+
+Environment variables override the file, for example `Surgewave__BootstrapServers=broker:9092`.
+
+The connector template has no `appsettings.json`: a connector gets its settings from the Connect worker.
+
+> Surgewave.Streams 0.7.3 reads and transforms but does not write to the output topic yet. A project made of
+> `surgewave-streams` needs the release after it for that.
 
 ## Uninstall
 

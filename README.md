@@ -13,7 +13,7 @@ Surgewave.Templates provides project templates so you can bootstrap new Surgewav
 dotnet new install Kuestenlogik.Surgewave.Templates
 
 # From local package
-dotnet new install ./Kuestenlogik.Surgewave.Templates.0.1.0.nupkg
+dotnet new install ./artifacts/packages/Kuestenlogik.Surgewave.Templates.0.1.1-dev.nupkg
 ```
 
 ## Available Templates
@@ -110,7 +110,7 @@ dotnet new surgewave-connect -n MySinkConnector --connectorType sink
 
 ## Configuration
 
-All templates use `appsettings.json` for configuration:
+The applications use `appsettings.json` for configuration:
 
 ```json
 {
@@ -122,11 +122,28 @@ All templates use `appsettings.json` for configuration:
 }
 ```
 
+Environment variables override the file, for example `Surgewave__BootstrapServers=broker:9092`.
+
+The connector template has no `appsettings.json`: a connector gets its settings from the Connect worker.
+
+> Surgewave.Streams 0.7.3 reads and transforms but does not write to the output topic yet. A project made of
+> `surgewave-streams` needs the release after it for that.
+
 ## Uninstall
 
 ```bash
 dotnet new uninstall Kuestenlogik.Surgewave.Templates
 ```
+
+## Development
+
+```bash
+dotnet pack src/Kuestenlogik.Surgewave.Templates.csproj -c Release   # the package, in artifacts/packages
+dotnet test --solution Kuestenlogik.Surgewave.Templates.slnx         # installs it, instantiates, builds and runs every template
+```
+
+The tests start a broker in their own process. A template names its package versions itself, so after an update of
+Surgewave change them in `src/content/*/*.csproj` and in `Directory.Packages.props`; a test holds the two together.
 
 ## License
 

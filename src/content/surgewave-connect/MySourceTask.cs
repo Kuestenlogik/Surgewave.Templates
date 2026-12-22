@@ -1,58 +1,55 @@
+using System.Globalization;
+using System.Text;
 using Kuestenlogik.Surgewave.Connect;
 
 namespace MyConnectorPlugin;
 
 /// <summary>
-/// Source task that reads data from an external system.
+/// Reads the data the connector writes to its topic.
 /// </summary>
-public class MySourceTask : ISourceTask
+public sealed class MySourceTask : SourceTask
 {
-    private MyConnectorConfig? _config;
-    private int _counter;
+    private readonly Dictionary<string, object> _sourcePartition = [];
+    private string _topic = "";
+    private int _pollIntervalMs;
+    private long _next;
 
-    public string Version => "1.0.0";
+    public override string Version => "1.0.0";
 
-    public void Start(IDictionary<string, string> props)
+    public override void Start(IDictionary<string, string> config)
     {
-        _config = new MyConnectorConfig(props);
-        Console.WriteLine($"Task {_config.TaskId} started. Polling every {_config.PollIntervalMs}ms");
+        _topic = config["topic"];
+        _pollIntervalMs = config.TryGetValue("poll.interval.ms", out var interval)
+            ? int.Parse(interval, CultureInfo.InvariantCulture)
+            : 1000;
+        _sourcePartition["source"] = config.TryGetValue("connection.url", out var url) ? url : "http://localhost:8080";
+
+        // Go on where the task stopped the last time
+        if (Context.OffsetStorageReader?.Offset(_sourcePartition) is { } stored && stored.TryGetValue("next", out var next))
+            _next = Convert.ToInt64(next.ToString(), CultureInfo.InvariantCulture);
     }
 
-    public async Task<IList<SourceRecord>> PollAsync(CancellationToken cancellationToken)
+    public override async Task<IReadOnlyList<SourceRecord>> PollAsync(CancellationToken cancellationToken)
     {
-        // Wait for poll interval
-        await Task.Delay(_config!.PollIntervalMs, cancellationToken);
+        await Task.Delay(_pollIntervalMs, cancellationToken);
 
-        // TODO: Replace with actual data fetching logic
-        var records = new List<SourceRecord>();
-
-        // Example: Generate a sample record
-        var record = new SourceRecord(
-            sourcePartition: new Dictionary<string, object> { ["source"] = "my-source" },
-            sourceOffset: new Dictionary<string, object> { ["offset"] = _counter },
-            topic: "my-connector-topic",
-            key: $"key-{_counter}",
-            value: $"Sample data from source at {DateTime.UtcNow:O}"
-        );
-
-        records.Add(record);
-        _counter++;
-
-        return records;
+        // TODO: Replace with reading from the external system
+        var number = _next++;
+        return
+        [
+            new SourceRecord
+            {
+                SourcePartition = _sourcePartition,
+                SourceOffset = new Dictionary<string, object> { ["next"] = _next },
+                Topic = _topic,
+                Key = Encoding.UTF8.GetBytes($"key-{number}"),
+                Value = Encoding.UTF8.GetBytes($"Sample data {number}")
+            }
+        ];
     }
 
-    public void Stop()
+    public override void Stop()
     {
-        Console.WriteLine($"Task {_config?.TaskId} stopped. Produced {_counter} records.");
-    }
-
-    public void Commit()
-    {
-        // Called when records are committed
-    }
-
-    public void CommitRecord(SourceRecord record)
-    {
-        // Called when individual record is committed
+        // TODO: Close the connection to the external system
     }
 }

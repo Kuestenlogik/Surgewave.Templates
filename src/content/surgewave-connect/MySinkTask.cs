@@ -1,44 +1,40 @@
+using System.Text;
 using Kuestenlogik.Surgewave.Connect;
 
 namespace MyConnectorPlugin;
 
 /// <summary>
-/// Sink task that writes data to an external system.
+/// Writes the records of the topics to the external system.
 /// </summary>
-public class MySinkTask : ISinkTask
+public sealed class MySinkTask : SinkTask
 {
-    private MyConnectorConfig? _config;
-    private int _counter;
+    public override string Version => "1.0.0";
 
-    public string Version => "1.0.0";
-
-    public void Start(IDictionary<string, string> props)
+    public override void Start(IDictionary<string, string> config)
     {
-        _config = new MyConnectorConfig(props);
-        Console.WriteLine($"Sink task {_config.TaskId} started");
+        // TODO: Open the connection to the external system
     }
 
-    public async Task PutAsync(IEnumerable<SinkRecord> records, CancellationToken cancellationToken)
+    public override Task PutAsync(IReadOnlyList<SinkRecord> records, CancellationToken cancellationToken)
     {
         foreach (var record in records)
         {
-            // TODO: Replace with actual data writing logic
-            Console.WriteLine($"Writing record: {record.Key} = {record.Value}");
-
-            // Simulate write operation
-            await Task.Delay(10, cancellationToken);
-
-            _counter++;
+            // TODO: Replace with writing to the external system
+            var key = record.Key is null ? "" : Encoding.UTF8.GetString(record.Key);
+            Console.WriteLine($"[{record.Topic}:{record.Partition}@{record.Offset}] {key}: {Encoding.UTF8.GetString(record.Value)}");
         }
+
+        return Task.CompletedTask;
     }
 
-    public void Flush(IDictionary<TopicPartition, long> offsets)
+    public override Task FlushAsync(IDictionary<TopicPartition, long> currentOffsets, CancellationToken cancellationToken)
     {
-        Console.WriteLine($"Flushing {offsets.Count} partition(s). Total records written: {_counter}");
+        // TODO: Return only once everything handed to PutAsync is stored: the offsets are committed afterwards
+        return Task.CompletedTask;
     }
 
-    public void Stop()
+    public override void Stop()
     {
-        Console.WriteLine($"Sink task {_config?.TaskId} stopped. Wrote {_counter} records.");
+        // TODO: Close the connection to the external system
     }
 }

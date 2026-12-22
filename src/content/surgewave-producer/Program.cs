@@ -1,9 +1,11 @@
+using Kuestenlogik.Surgewave.Client;
 using Microsoft.Extensions.Configuration;
 
 // Load configuration
 var config = new ConfigurationBuilder()
-    .SetBasePath(Directory.GetCurrentDirectory())
+    .SetBasePath(AppContext.BaseDirectory)
     .AddJsonFile("appsettings.json", optional: false)
+    .AddEnvironmentVariables()
     .Build();
 
 var bootstrapServers = config["Surgewave:BootstrapServers"] ?? "localhost:9092";
@@ -15,7 +17,7 @@ Console.WriteLine("Type messages and press Enter to send. Type 'exit' to quit.")
 Console.WriteLine();
 
 // Create producer
-await using var producer = await Kuestenlogik.Surgewave.Client.SurgewaveProducer.CreateAsync(options =>
+await using var producer = await SurgewaveProducer<string, string>.CreateAsync(options =>
 {
     options.BootstrapServers = bootstrapServers;
 });
@@ -26,7 +28,11 @@ while (true)
     Console.Write("> ");
     var input = Console.ReadLine();
 
-    if (string.IsNullOrEmpty(input))
+    // The end of the input: Ctrl+D, Ctrl+Z, or the end of a file that is piped in
+    if (input is null)
+        break;
+
+    if (input.Length == 0)
         continue;
 
     if (input.Equals("exit", StringComparison.OrdinalIgnoreCase))

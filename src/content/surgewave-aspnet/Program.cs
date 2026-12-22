@@ -1,3 +1,5 @@
+using Kuestenlogik.Surgewave.Client;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Configure Surgewave producer as singleton
@@ -6,10 +8,8 @@ builder.Services.AddSingleton(sp =>
     var config = sp.GetRequiredService<IConfiguration>();
     var bootstrapServers = config["Surgewave:BootstrapServers"] ?? "localhost:9092";
 
-    return Kuestenlogik.Surgewave.Client.SurgewaveProducer.CreateAsync(options =>
-    {
-        options.BootstrapServers = bootstrapServers;
-    }).GetAwaiter().GetResult();
+    // Connects with the first message, so the application starts without a broker
+    return new SurgewaveProducer<string, string>(options => options.BootstrapServers = bootstrapServers);
 });
 
 // Add health checks
@@ -24,7 +24,7 @@ app.MapHealthChecks("/health");
 var topic = builder.Configuration["Surgewave:Topic"] ?? "my-topic";
 
 // Produce message endpoint
-app.MapPost("/produce", async (Kuestenlogik.Surgewave.Client.SurgewaveProducer producer, MessageRequest request) =>
+app.MapPost("/produce", async (SurgewaveProducer<string, string> producer, MessageRequest request) =>
 {
     var targetTopic = request.Topic ?? topic;
     var key = request.Key ?? Guid.NewGuid().ToString("N")[..8];
@@ -41,7 +41,7 @@ app.MapPost("/produce", async (Kuestenlogik.Surgewave.Client.SurgewaveProducer p
 });
 
 // Simple produce with query parameters
-app.MapGet("/produce/{message}", async (Kuestenlogik.Surgewave.Client.SurgewaveProducer producer, string message) =>
+app.MapGet("/produce/{message}", async (SurgewaveProducer<string, string> producer, string message) =>
 {
     var key = Guid.NewGuid().ToString("N")[..8];
     var result = await producer.ProduceAsync(topic, key, message);

@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Kuestenlogik.Surgewave.Templates.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kuestenlogik.Surgewave.Templates.Tests/Kuestenlogik.Surgewave.Templates.Tests.csproj" />
+  </Folder>
 </Solution>

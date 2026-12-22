@@ -1,4 +1,5 @@
 using Kuestenlogik.Surgewave.Client;
+using Kuestenlogik.Surgewave.Client.Consumer;
 
 namespace SurgewaveWorkerApp;
 
@@ -6,9 +7,9 @@ public class Worker : BackgroundService
 {
     private readonly ILogger<Worker> _logger;
     private readonly IConfiguration _config;
-    private readonly SurgewaveConsumer _consumer;
+    private readonly SurgewaveConsumer<string, string> _consumer;
 
-    public Worker(ILogger<Worker> logger, IConfiguration config, SurgewaveConsumer consumer)
+    public Worker(ILogger<Worker> logger, IConfiguration config, SurgewaveConsumer<string, string> consumer)
     {
         _logger = logger;
         _config = config;
@@ -67,7 +68,6 @@ public class Worker : BackgroundService
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
         _logger.LogInformation("Worker stopping...");
-        await _consumer.DisposeAsync();
         await base.StopAsync(cancellationToken);
     }
 }

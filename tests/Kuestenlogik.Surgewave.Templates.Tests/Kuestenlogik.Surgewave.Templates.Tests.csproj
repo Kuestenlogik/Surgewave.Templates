@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <!-- CA1707: underscores separate the parts of a test's name. CA2007: there is no context to come back to. -->
+    <NoWarn>$(NoWarn);CA1707;CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Kuestenlogik.Surgewave.Client" />
+    <PackageReference Include="Kuestenlogik.Surgewave.Connect" />
+    <PackageReference Include="Kuestenlogik.Surgewave.Runtime" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <!-- Where the tests find the package project they pack. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="TemplatesProject" Value="$(MSBuildThisFileDirectory)../../src/Kuestenlogik.Surgewave.Templates.csproj" />
+  </ItemGroup>
+
+</Project>
