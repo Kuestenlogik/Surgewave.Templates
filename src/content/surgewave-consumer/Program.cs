@@ -1,9 +1,12 @@
+using Kuestenlogik.Surgewave.Client;
+using Kuestenlogik.Surgewave.Client.Consumer;
 using Microsoft.Extensions.Configuration;
 
 // Load configuration
 var config = new ConfigurationBuilder()
-    .SetBasePath(Directory.GetCurrentDirectory())
+    .SetBasePath(AppContext.BaseDirectory)
     .AddJsonFile("appsettings.json", optional: false)
+    .AddEnvironmentVariables()
     .Build();
 
 var bootstrapServers = config["Surgewave:BootstrapServers"] ?? "localhost:9092";
@@ -26,10 +29,12 @@ Console.CancelKeyPress += (_, e) =>
 };
 
 // Create consumer
-await using var consumer = await Kuestenlogik.Surgewave.Client.SurgewaveConsumer.CreateAsync(options =>
+await using var consumer = await SurgewaveConsumer<string, string>.CreateAsync(options =>
 {
     options.BootstrapServers = bootstrapServers;
     options.GroupId = groupId;
+    // Where a group without a committed offset begins: with what the topic already holds
+    options.AutoOffsetReset = AutoOffsetReset.Earliest;
 });
 
 // Subscribe to topic

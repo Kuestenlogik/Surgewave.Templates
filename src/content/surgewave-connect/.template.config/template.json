@@ -28,12 +28,12 @@
     {
       "modifiers": [
         {
-          "condition": "(connectorType == 'sink')",
-          "exclude": ["MySourceTask.cs"]
+          "condition": "(connectorType == \"sink\")",
+          "exclude": ["MySourceConnector.cs", "MySourceTask.cs"]
         },
         {
-          "condition": "(connectorType == 'source')",
-          "exclude": ["MySinkTask.cs"]
+          "condition": "(connectorType == \"source\")",
+          "exclude": ["MySinkConnector.cs", "MySinkTask.cs"]
         }
       ]
     }
