@@ -76,16 +76,15 @@ public sealed class TemplateTests(InstalledTemplates templates) : IClassFixture<
     }
 
     [Fact]
-    public async Task Streams_TransformsWhatItReads()
+    public async Task Streams_TransformsWhatItReads_AndWritesItToTheOutputTopic()
     {
         var project = await templates.BuildAsync("surgewave-streams", "--inputTopic", "words", "--outputTopic", "loud");
         await ProduceAsync("words", "w", "quiet");
 
         await using var streams = DotNet.Start(project, Broker);
 
-        // As far as Surgewave.Streams 0.7.3 goes: it reads and transforms, but writes nothing to the output topic. The
-        // release after it does; the update to it is to read "loud" here.
         await streams.WaitForOutputAsync("Processing: w -> QUIET");
+        Assert.Equal(("w", "QUIET"), await ConsumeAsync("loud"));
     }
 
     [Fact]

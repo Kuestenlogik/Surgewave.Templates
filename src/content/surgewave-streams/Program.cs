@@ -42,8 +42,8 @@ var transformed = stream
     .MapValues(value => value.ToUpperInvariant())
     .Peek((key, value) => Console.WriteLine($"Processing: {key} -> {value}"));
 
-// Write to output topic: the key as it was read, the mapped value as JSON
-transformed.To(outputTopic);
+// Write to output topic, as plain text again; without the serdes the mapped value would be written as JSON
+transformed.To(outputTopic, Produced<string, string>.With(text, text));
 
 // Build and start the streams application
 var topology = builder.Build();
