@@ -126,9 +126,6 @@ Environment variables override the file, for example `Surgewave__BootstrapServer
 
 The connector template has no `appsettings.json`: a connector gets its settings from the Connect worker.
 
-> Surgewave.Streams 0.7.3 reads and transforms but does not write to the output topic yet. A project made of
-> `surgewave-streams` needs the release after it for that.
-
 ## Uninstall
 
 ```bash

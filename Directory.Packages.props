@@ -8,11 +8,9 @@
   <ItemGroup>
     <!-- Of the tests. The template content names its packages in its own csproj files; the versions of Surgewave are
          to be the same there and here, and TemplateVersionTests holds them together. -->
-    <PackageVersion Include="Kuestenlogik.Surgewave.Client" Version="0.7.3" />
-    <PackageVersion Include="Kuestenlogik.Surgewave.Connect" Version="0.7.3" />
-    <PackageVersion Include="Kuestenlogik.Surgewave.Runtime" Version="0.7.3" />
-    <!-- Transitive, from Surgewave.Runtime 0.7.3: 10.0.2 has GHSA-jhxf-6qff-p2jg. -->
-    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageVersion Include="Kuestenlogik.Surgewave.Client" Version="0.8.0" />
+    <PackageVersion Include="Kuestenlogik.Surgewave.Connect" Version="0.8.0" />
+    <PackageVersion Include="Kuestenlogik.Surgewave.Runtime" Version="0.8.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 </Project>
